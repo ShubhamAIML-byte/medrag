@@ -35,7 +35,11 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  // Block body on purpose: newer Chrome returns a Promise from scrollIntoView,
+  // and React would try to call a returned value as the effect's cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
 
   async function onFiles(files: FileList | null) {
     if (!files) return;
