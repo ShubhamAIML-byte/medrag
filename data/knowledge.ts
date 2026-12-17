@@ -100,4 +100,66 @@ export const KNOWLEDGE_BASE: KBDoc[] = [
     source: "WHO antimicrobial resistance fact sheet",
     text: `Antibiotics treat bacterial infections; they do not work against viral infections such as the common cold, influenza or most sore throats and coughs. Unnecessary use increases side effects and drives antimicrobial resistance (AMR), in which bacteria evolve so that medicines no longer work, making infections harder to treat and increasing the risk of death. Good practice: take antibiotics only when prescribed by a qualified health worker, take them exactly as directed, do not share them or use leftover antibiotics, and do not pressure doctors to prescribe them for viral illness. Prevent infections through hand washing, safe food preparation, vaccination and safe sex. AMR is listed by WHO as one of the top global public health threats.`,
   },
+  {
+    id: "influenza",
+    title: "Influenza (flu)",
+    source: "WHO influenza (seasonal) fact sheet; CDC",
+    text: `Seasonal influenza is an acute respiratory infection caused by influenza viruses that spreads easily from person to person through droplets when infected people cough or sneeze. Illness usually starts suddenly with fever, dry cough, sore throat, headache, muscle and joint aches, severe tiredness and runny nose; most people recover within about a week without medical care. People at higher risk of severe illness include adults aged 65 and older, pregnant women, young children, and people with chronic heart, lung, kidney or metabolic conditions or weakened immunity. Annual vaccination is the most effective way to prevent influenza, because the circulating strains change and the vaccine is updated each year. Antiviral medicines such as oseltamivir, prescribed by a doctor, work best when started within 48 hours of symptom onset and are mainly used for people at high risk or with severe illness. Antibiotics do not treat influenza itself. Seek care urgently for difficulty breathing, chest pain, confusion, persistent high fever or worsening of a chronic condition.`,
+  },
+  {
+    id: "covid19",
+    title: "COVID-19",
+    source: "WHO COVID-19 fact sheet",
+    text: `COVID-19 is a respiratory illness caused by the SARS-CoV-2 coronavirus, spread mainly through respiratory droplets and aerosols in close contact or poorly ventilated spaces. Common symptoms include fever, cough, sore throat, fatigue, body aches, headache, and loss of taste or smell; some infected people have no symptoms. Testing uses rapid antigen tests or RT-PCR. Warning signs that need emergency care include difficulty breathing, persistent chest pain or pressure, new confusion, inability to stay awake, and bluish lips or face. Older adults and people with conditions such as diabetes, heart disease, chronic lung disease or weakened immunity have a higher risk of severe disease. Vaccination greatly reduces the risk of severe illness, hospitalisation and death. Antiviral treatment prescribed early can benefit people at high risk. Some people experience long-lasting symptoms for weeks or months after infection, known as post-COVID condition or long COVID. Prevention includes vaccination, good ventilation, staying home when sick and hand hygiene.`,
+  },
+  {
+    id: "hepatitis-b",
+    title: "Hepatitis B",
+    source: "WHO hepatitis B fact sheet",
+    text: `Hepatitis B is a liver infection caused by the hepatitis B virus (HBV). It spreads through contact with infected blood and body fluids: from mother to baby at birth, through unsafe injections or blood transfusions, sharing needles or razors, and unprotected sex. It does not spread through food, water, hugging or sharing utensils. Many people have no symptoms at first; acute infection can cause jaundice (yellow skin and eyes), dark urine, extreme tiredness, nausea and abdominal pain. Infection acquired in infancy usually becomes chronic, and chronic hepatitis B can lead to cirrhosis and liver cancer over many years. Diagnosis is by blood tests such as hepatitis B surface antigen (HBsAg). Hepatitis B is preventable with a safe and effective vaccine; WHO recommends a birth dose given within 24 hours of birth followed by further doses in infancy. Chronic infection can be controlled, though usually not cured, with antiviral medicines such as tenofovir or entecavir, alongside regular liver monitoring.`,
+  },
+  {
+    id: "chikungunya",
+    title: "Chikungunya",
+    source: "WHO chikungunya fact sheet",
+    text: `Chikungunya is a viral disease caused by the chikungunya virus (CHIKV) and spread by the bites of infected Aedes aegypti and Aedes albopictus mosquitoes, the same mosquitoes that spread dengue. Symptoms usually begin 4 to 8 days after the bite with sudden high fever and severe joint pain, often in the hands, wrists, ankles and feet and frequently on both sides of the body; joint swelling, muscle pain, headache, fatigue and rash are also common. Joint pain usually improves within days to weeks, but in some people it lasts for months or even years. There is no specific antiviral treatment; care is rest, fluids and paracetamol for fever and pain, and aspirin or NSAIDs should be avoided until dengue has been ruled out. Diagnosis uses RT-PCR in the first week or IgM antibody tests later. Prevention relies on avoiding mosquito bites and removing standing water where mosquitoes breed.`,
+  },
+  {
+    id: "pneumonia",
+    title: "Pneumonia",
+    source: "WHO pneumonia fact sheet",
+    text: `Pneumonia is an acute infection of the lungs in which the alveoli, the small air sacs, fill with pus and fluid, making breathing painful and limiting oxygen intake. It can be caused by bacteria (most commonly Streptococcus pneumoniae), viruses such as influenza and RSV, or fungi. Symptoms include cough with phlegm, fever, chills, rapid or difficult breathing, and chest pain when breathing or coughing. In young children, danger signs are fast breathing, lower chest wall indrawing, inability to drink, convulsions or unusual sleepiness, and these need urgent care. Diagnosis is clinical and may be supported by a chest X-ray and pulse oximetry to measure oxygen levels. Bacterial pneumonia is treated with antibiotics prescribed by a health worker; severe cases need hospital care and oxygen. Prevention includes vaccines (pneumococcal, Hib, measles, pertussis and influenza), adequate nutrition, exclusive breastfeeding in infancy, and reducing indoor air pollution and tobacco smoke.`,
+  },
+  {
+    id: "uti",
+    title: "Urinary tract infection (UTI)",
+    source: "NHS urinary tract infection guidance",
+    text: `A urinary tract infection (UTI) is an infection of the bladder (cystitis), urethra or kidneys, usually caused by bacteria from the gut entering the urinary tract. UTIs are much more common in women than men. Symptoms of a bladder infection include pain or burning when passing urine, needing to urinate more often or urgently, pain low in the abdomen, and cloudy, strong-smelling or bloody urine. Signs that the infection may have reached the kidneys include high temperature, shivering, pain in the back or side below the ribs, nausea and vomiting; a kidney infection needs prompt medical attention. Diagnosis is based on symptoms and a urine test (dipstick or urine culture). UTIs caused by bacteria are treated with a short course of antibiotics prescribed by a doctor; men, pregnant women and people with recurrent infections need medical assessment. Drinking enough fluids, not holding urine for long periods and wiping front to back may help reduce the risk.`,
+  },
+  {
+    id: "osteoporosis",
+    title: "Osteoporosis",
+    source: "International Osteoporosis Foundation; NHS",
+    text: `Osteoporosis is a condition in which bones lose density and strength and become fragile, so they break more easily. It usually causes no symptoms until a fracture occurs, most often of the hip, spine or wrist, sometimes after only a minor fall; spinal fractures can cause back pain, loss of height and a stooped posture. Risk is highest in women after menopause because of falling oestrogen levels, and also rises with age, low body weight, smoking, heavy alcohol use, family history, long-term steroid use and some medical conditions. Diagnosis uses a bone density (DEXA) scan; a T-score of -2.5 or lower indicates osteoporosis. Prevention and management include adequate calcium and vitamin D, regular weight-bearing and muscle-strengthening exercise, stopping smoking and reducing fall risk at home. Medicines such as bisphosphonates can be prescribed to slow bone loss and lower fracture risk.`,
+  },
+  {
+    id: "cholesterol",
+    title: "High cholesterol",
+    source: "NHS; American Heart Association",
+    text: `Cholesterol is a fatty substance carried in the blood by lipoproteins. Low-density lipoprotein (LDL) cholesterol is often called "bad" cholesterol because high levels build up in artery walls and form plaques, raising the risk of heart attack and stroke; high-density lipoprotein (HDL) is called "good" cholesterol because it helps remove cholesterol from the blood. High cholesterol usually causes no symptoms, so it is found only by a blood test called a lipid profile, which measures total cholesterol, LDL, HDL and triglycerides. Treatment targets depend on a person's overall cardiovascular risk. Lifestyle measures include eating less saturated and trans fat, more fibre, fruit, vegetables and whole grains, regular exercise, weight control, limiting alcohol and stopping smoking. If risk remains high, doctors commonly prescribe statins, which lower LDL cholesterol and reduce the risk of heart disease.`,
+  },
+  {
+    id: "gestational-diabetes",
+    title: "Gestational diabetes",
+    source: "WHO; NHS gestational diabetes guidance",
+    text: `Gestational diabetes is high blood sugar that develops for the first time during pregnancy, because pregnancy hormones make the body less able to use insulin effectively. It usually has no symptoms, so pregnant women are screened, typically with an oral glucose tolerance test (OGTT) between 24 and 28 weeks of pregnancy, or earlier if at high risk. Risk factors include overweight, a previous large baby, previous gestational diabetes, a family history of diabetes and some ethnic backgrounds. If not controlled, it can lead to a larger than expected baby, birth complications, premature birth, pre-eclampsia, and low blood sugar in the newborn. Management includes healthy eating, physical activity and blood glucose monitoring, with metformin or insulin if needed. It usually goes away after the baby is born, but the woman has a higher risk of developing type 2 diabetes later, so glucose testing after delivery and regular checks are recommended.`,
+  },
+  {
+    id: "vitamin-d",
+    title: "Vitamin D deficiency",
+    source: "NHS; Endocrine Society guidance",
+    text: `Vitamin D helps the body absorb calcium and phosphate and keeps bones, teeth and muscles healthy. The body makes most of its vitamin D when skin is exposed to sunlight; smaller amounts come from oily fish, egg yolks, and fortified foods. Deficiency is common in people with little sun exposure, darker skin, older adults, people who cover most of their skin, and those with obesity or conditions affecting fat absorption. Symptoms can be vague, such as tiredness, bone pain and muscle weakness. Severe deficiency causes rickets in children, with soft, deformed bones, and osteomalacia (soft bones) in adults. Diagnosis uses a blood test for 25-hydroxyvitamin D; levels below about 20 ng/mL (50 nmol/L) are commonly considered deficient. Treatment and prevention include safe sun exposure, vitamin D-rich foods and supplements at a dose advised by a doctor, because very high doses taken for a long time can cause toxicity.`,
+  },
 ];
+
+export const KB_TOPIC_IDS = KNOWLEDGE_BASE.map((d) => d.id);

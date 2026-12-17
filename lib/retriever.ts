@@ -1,20 +1,19 @@
-// BM25 retriever: the "R" in RAG. Pure TypeScript, no vector DB or
-// embedding API needed, so it runs inside a Vercel serverless function.
+// Sparse retrieval: BM25 over passage chunks. Pure TypeScript, in memory.
 //
-// BM25 score of document D for query Q = q1..qn:
+// BM25 score of chunk D for query Q = q1..qn:
 //   score(D,Q) = sum_i IDF(qi) * f(qi,D)*(k1+1) / ( f(qi,D) + k1*(1 - b + b*|D|/avgdl) )
 //   IDF(qi)    = ln( (N - n(qi) + 0.5) / (n(qi) + 0.5) + 1 )
 
-import { KNOWLEDGE_BASE, type KBDoc } from "../data/knowledge.ts";
+import { KNOWLEDGE_BASE } from "../data/knowledge.ts";
 
-export type Chunk = { id: string; title: string; source: string; text: string };
-export type Hit = Chunk & { score: number };
+export type Chunk = { id: string; docId: string; title: string; source: string; text: string };
+export type Ranked = Chunk & { score: number };
 export type UserDoc = { name: string; text: string };
 
 const K1 = 1.5;
 const B = 0.75;
-const CHUNK_CHARS = 900;
-const CHUNK_OVERLAP = 150;
+export const CHUNK_CHARS = 500;
+export const CHUNK_OVERLAP = 100;
 
 const STOPWORDS = new Set(
   ("a an and are as at be been but by can do does for from has have how i if in into is it its " +
@@ -23,7 +22,7 @@ const STOPWORDS = new Set(
     "she some such we were would").split(" ")
 );
 
-// Small synonym map so lay terms match clinical terms.
+// Small lay-term synonym map (part of the BM25 baseline, documented in the README).
 const SYNONYMS: Record<string, string[]> = {
   sugar: ["glucose", "diabetes"],
   bp: ["blood", "pressure", "hypertension"],
@@ -37,6 +36,13 @@ const SYNONYMS: Record<string, string[]> = {
   headache: ["migraine"],
   breathless: ["breath", "breathlessness"],
 };
+
+function stem(t: string): string {
+  if (t.length > 5 && t.endsWith("ies")) return t.slice(0, -3) + "y";
+  if (t.length > 4 && t.endsWith("es") && !t.endsWith("sses")) return t.slice(0, -2);
+  if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) return t.slice(0, -1);
+  return t;
+}
 
 export function tokenize(text: string): string[] {
   const base = text
@@ -53,14 +59,6 @@ export function tokenize(text: string): string[] {
   return out;
 }
 
-// Very light suffix stripping (good enough for a small medical corpus).
-function stem(t: string): string {
-  if (t.length > 5 && t.endsWith("ies")) return t.slice(0, -3) + "y";
-  if (t.length > 4 && t.endsWith("es") && !t.endsWith("sses")) return t.slice(0, -2);
-  if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) return t.slice(0, -1);
-  return t;
-}
-
 export function chunkText(text: string, size = CHUNK_CHARS, overlap = CHUNK_OVERLAP): string[] {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= size) return clean ? [clean] : [];
@@ -68,31 +66,29 @@ export function chunkText(text: string, size = CHUNK_CHARS, overlap = CHUNK_OVER
   let start = 0;
   while (start < clean.length) {
     let end = Math.min(start + size, clean.length);
-    // try to end on a sentence boundary
     const dot = clean.lastIndexOf(". ", end);
     if (end < clean.length && dot > start + size * 0.5) end = dot + 1;
     chunks.push(clean.slice(start, end).trim());
     if (end >= clean.length) break;
-    start = Math.max(end - overlap, start + 1);
+    // restart at a word boundary inside the overlap window
+    let next = Math.max(end - overlap, start + 1);
+    const space = clean.indexOf(" ", next);
+    if (space !== -1 && space < end) next = space + 1;
+    start = next;
   }
   return chunks;
 }
 
-function kbToChunks(docs: KBDoc[]): Chunk[] {
-  return docs.flatMap((d) =>
-    chunkText(d.text).map((text, i) => ({
-      id: `${d.id}#${i}`,
-      title: d.title,
-      source: d.source,
-      text,
-    }))
-  );
-}
+export const KB_CHUNKS: Chunk[] = KNOWLEDGE_BASE.flatMap((d) =>
+  chunkText(d.text).map((text, i) => ({ id: `${d.id}#${i}`, docId: d.id, title: d.title, source: d.source, text }))
+);
+export const KB_CHUNK_BY_ID = new Map(KB_CHUNKS.map((c) => [c.id, c]));
 
-function userDocsToChunks(docs: UserDoc[]): Chunk[] {
+export function chunksFromUploads(docs: UserDoc[]): Chunk[] {
   return docs.flatMap((d, di) =>
     chunkText(d.text).map((text, i) => ({
       id: `upload-${di}#${i}`,
+      docId: `upload-${di}`,
       title: d.name,
       source: "Your uploaded document",
       text,
@@ -100,22 +96,17 @@ function userDocsToChunks(docs: UserDoc[]): Chunk[] {
   );
 }
 
-const KB_CHUNKS = kbToChunks(KNOWLEDGE_BASE);
-
-export function retrieve(query: string, userDocs: UserDoc[] = [], k = 4, minScore = 0.5): Hit[] {
-  const corpus = [...KB_CHUNKS, ...userDocsToChunks(userDocs)];
+export function bm25Search(query: string, corpus: Chunk[], k = 20, minScore = 0.3): Ranked[] {
   if (!corpus.length) return [];
-
   const docTokens = corpus.map((c) => tokenize(`${c.title} ${c.text}`));
   const N = corpus.length;
   const avgdl = docTokens.reduce((s, t) => s + t.length, 0) / N;
 
-  // document frequency
   const df = new Map<string, number>();
   for (const toks of docTokens) for (const t of new Set(toks)) df.set(t, (df.get(t) ?? 0) + 1);
 
   const qTerms = [...new Set(tokenize(query))];
-  const scored: Hit[] = corpus.map((c, i) => {
+  const scored: Ranked[] = corpus.map((c, i) => {
     const toks = docTokens[i];
     const tf = new Map<string, number>();
     for (const t of toks) tf.set(t, (tf.get(t) ?? 0) + 1);

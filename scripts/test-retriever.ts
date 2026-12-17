@@ -1,24 +1,23 @@
-// Quick offline check of the BM25 retriever (no API key needed).
+// Offline evaluation of the BM25 baseline on the labelled test set (no API keys needed).
 // Run: npm run test:retriever
-import { retrieve } from "../lib/retriever.ts";
+import { bm25Search, KB_CHUNKS } from "../lib/retriever.ts";
+import { TEST_SET } from "../data/testset.ts";
+import { scoreRanking, mean } from "../lib/metrics.ts";
 
-const cases: [string, string][] = [
-  ["What are the warning signs of severe dengue?", "Dengue fever"],
-  ["How is type 2 diabetes diagnosed? HbA1c cutoff", "Type 2 diabetes mellitus"],
-  ["my bp is 150/95 is that high", "Hypertension (high blood pressure)"],
-  ["cough for 3 weeks with night sweats", "Tuberculosis (TB)"],
-  ["face drooping and slurred speech", "Stroke recognition (BE-FAST)"],
-  ["child has loose motions, what is ORS", "Diarrhoea, dehydration and ORS"],
-  ["should I take antibiotics for a cold", "Antibiotic use and resistance"],
-  ["high TSH level meaning", "Hypothyroidism"],
-];
+const rows = TEST_SET.map((q) => {
+  const hits = bm25Search(q.question, KB_CHUNKS, 10);
+  const m = scoreRanking(hits.map((h) => h.docId), q.relevant);
+  if (!m.hit1) console.log(`miss@1 ${q.id} [${q.type}] expected ${q.relevant}, got ${hits[0]?.docId ?? "none"}`);
+  return { q, m };
+});
 
-let pass = 0;
-for (const [q, expected] of cases) {
-  const top = retrieve(q)[0];
-  const ok = top?.title === expected;
-  if (ok) pass++;
-  console.log(`${ok ? "PASS" : "FAIL"}  "${q}" -> ${top?.title ?? "(none)"} (${top?.score.toFixed(2) ?? "-"})`);
-}
-console.log(`\nTop-1 accuracy: ${pass}/${cases.length}`);
-process.exit(pass === cases.length ? 0 : 1);
+const fmt = (o: Record<string, number>) =>
+  Object.entries(o).map(([k, v]) => `${k}=${v.toFixed(3)}`).join("  ");
+
+console.log(`\nChunks: ${KB_CHUNKS.length}  Questions: ${TEST_SET.length}`);
+console.log("overall    ", fmt(mean(rows.map((r) => r.m))));
+console.log("keyword    ", fmt(mean(rows.filter((r) => r.q.type === "keyword").map((r) => r.m))));
+console.log("paraphrase ", fmt(mean(rows.filter((r) => r.q.type === "paraphrase").map((r) => r.m))));
+
+const recall4 = mean(rows.map((r) => r.m)).recall4;
+process.exit(recall4 >= 0.7 ? 0 : 1);

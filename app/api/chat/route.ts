@@ -1,17 +1,20 @@
 import Groq from "groq-sdk";
-import { retrieve, type UserDoc } from "@/lib/retriever.ts";
-import { buildSystemPrompt, isEmergency } from "@/lib/prompt.ts";
+import type { UserDoc } from "@/lib/retriever.ts";
+import { retrieve, isMode, defaultMode, MODE_LABELS } from "@/lib/pipeline.ts";
+import { buildSystemPrompt, isEmergency, looksLikeInjection } from "@/lib/prompt.ts";
 import { resolveModel } from "@/lib/models.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const MAX_MESSAGES = 10; // conversation memory sent to the LLM
+const MAX_MESSAGES = 10;
 const MAX_MSG_CHARS = 4000;
-const MAX_DOC_CHARS = 60_000; // per uploaded document
+const MAX_DOC_CHARS = 60_000;
 const MAX_DOCS = 5;
+const CONTEXT_PASSAGES = 4;
 
 export async function POST(req: Request) {
   const apiKey = process.env.GROQ_API_KEY;
@@ -22,7 +25,7 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: { messages?: Msg[]; model?: string; documents?: UserDoc[] };
+  let body: { messages?: Msg[]; model?: string; documents?: UserDoc[]; mode?: string };
   try {
     body = await req.json();
   } catch {
@@ -44,12 +47,18 @@ export async function POST(req: Request) {
     .slice(0, MAX_DOCS)
     .map((d) => ({ name: String(d.name ?? "document").slice(0, 100), text: d.text.slice(0, MAX_DOC_CHARS) }));
 
-  // 1) Retrieve  2) Augment the prompt  3) Generate with Groq
-  const hits = retrieve(lastUser.content, documents, 4);
-  const model = resolveModel(body.model);
   const groq = new Groq({ apiKey });
+  const mode = isMode(body.mode) ? body.mode : defaultMode();
 
+  // 1) Retrieve (sparse / dense / hybrid / rerank)
+  const retrieval = await retrieve(lastUser.content, { mode, userDocs: documents, depth: CONTEXT_PASSAGES, groq });
+  const hits = retrieval.hits;
+  const model = resolveModel(body.model);
+  const injection = looksLikeInjection(lastUser.content);
+
+  // 2) Augment + 3) Generate
   let completion;
+  const tGen = performance.now();
   try {
     completion = await groq.chat.completions.create({
       model,
@@ -73,12 +82,19 @@ export async function POST(req: Request) {
 
   const meta = {
     model,
+    mode: retrieval.modeUsed,
+    modeLabel: MODE_LABELS[retrieval.modeUsed],
+    notes: injection ? [...retrieval.notes, "Possible prompt-injection text detected; treated as a normal question."] : retrieval.notes,
+    timingsMs: Object.fromEntries(Object.entries(retrieval.timingsMs).map(([k, v]) => [k, Math.round(v ?? 0)])),
     emergency: isEmergency(lastUser.content),
     sources: hits.map((h, i) => ({
       n: i + 1,
       title: h.title,
       source: h.source,
-      score: Number(h.score.toFixed(2)),
+      score: Number(h.score.toFixed(3)),
+      bm25Rank: h.bm25Rank,
+      denseRank: h.denseRank,
+      rerankScore: h.rerankScore,
       snippet: h.text.slice(0, 220) + (h.text.length > 220 ? "..." : ""),
     })),
   };
@@ -104,6 +120,7 @@ export async function POST(req: Request) {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
       "X-MedRAG-Meta": encodeURIComponent(JSON.stringify(meta)),
+      "Server-Timing": `retrieval;dur=${Math.round(retrieval.timingsMs.total)}, ttfb-gen;dur=${Math.round(performance.now() - tGen)}`,
     },
   });
 }
