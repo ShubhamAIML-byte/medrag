@@ -84,9 +84,24 @@ select { padding: 8px; border: 1px solid var(--line); border-radius: 8px; backgr
 }
 .composer button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+.brand { display: flex; align-items: center; justify-content: space-between; }
+.sidebar-body { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.menu-toggle {
+  display: none; border: 1px solid var(--line); background: #fff; border-radius: 8px;
+  padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink);
+}
+
 @media (max-width: 800px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .sidebar { border-right: none; border-bottom: 1px solid var(--line); max-height: 40vh; }
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: 100dvh; }
+  .sidebar { border-right: none; border-bottom: 1px solid var(--line); padding: 10px 16px; overflow: visible; }
+  .sidebar h1 { font-size: 20px; }
+  .menu-toggle { display: inline-block; }
+  .sidebar-body { display: none; }
+  .sidebar.open .sidebar-body { display: flex; max-height: 60dvh; overflow-y: auto; padding-top: 6px; }
+  .disclaimer { margin-top: 8px; }
+  .messages { padding: 16px; }
+  .composer { padding: 10px 12px 14px; }
+  .empty { margin-top: 4vh; }
   .examples { grid-template-columns: 1fr; }
   .msg.user { margin-left: 5%; }
 }

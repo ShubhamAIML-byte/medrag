@@ -32,6 +32,7 @@ export default function Home() {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
@@ -110,10 +111,20 @@ export default function Home() {
 
   return (
     <main className="app">
-      <aside className="sidebar">
-        <h1>
-          Med<span>RAG</span>
-        </h1>
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="brand">
+          <h1>
+            Med<span>RAG</span>
+          </h1>
+          <button
+            className="menu-toggle"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? "Close ▴" : "Settings ▾"}
+          </button>
+        </div>
+        <div className="sidebar-body">
         <p className="tag">Medical Q&amp;A with retrieval-augmented generation on Groq</p>
 
         <label className="label">Model</label>
@@ -150,12 +161,20 @@ export default function Home() {
           </ol>
         </div>
 
-        <button className="clear" onClick={() => setMessages([])} disabled={loading}>
+        <button
+          className="clear"
+          onClick={() => {
+            setMessages([]);
+            setMenuOpen(false);
+          }}
+          disabled={loading}
+        >
           New chat
         </button>
         <p className="disclaimer">
           Educational tool only. Not a substitute for a doctor. In an emergency call 112 / 108 (India).
         </p>
+        </div>
       </aside>
 
       <section className="chat">
